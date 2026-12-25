@@ -1106,6 +1106,63 @@
 #gl { cursor: grab; touch-action: none; }
 body.orbit-dragging #gl { cursor: grabbing; }
 </style>
+<style id="lover-blessing-style">
+:root { --blessing-h: 74px; }
+#blessing-header {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 18;
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
+  gap: 6px 14px;
+  padding: max(10px, env(safe-area-inset-top)) 24px 11px;
+  min-height: var(--blessing-h);
+  box-sizing: border-box;
+  background: linear-gradient(180deg, #010205 0%, rgba(1,2,5,0.97) 70%, rgba(1,2,5,0.86) 100%);
+  color: #fff4df;
+  pointer-events: auto;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", "SimSun", serif;
+}
+#blessing-header::after {
+  content: ''; position: absolute; left: 8%; right: 8%; bottom: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,216,130,0.5), rgba(255,246,220,0.85), rgba(255,216,130,0.5), transparent);
+  pointer-events: none;
+}
+#blessing-header .bh-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 12px; border-radius: 999px;
+  border: 1px solid rgba(255, 220, 160, 0.38);
+  background: rgba(255, 216, 150, 0.06);
+  color: #ffe4b0;
+  font: 500 11.5px/1 "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+  letter-spacing: 0.14em; white-space: nowrap;
+}
+#blessing-header .bh-tag::before { content: '✦'; color: #ffe0a6; font-size: 10px; }
+#blessing-header .bh-text {
+  max-width: 100%;
+  font-size: clamp(14px, 1.62vw, 19px);
+  line-height: 1.62;
+  letter-spacing: 0.06em;
+  color: #fff4df;
+  text-align: center;
+  text-shadow: 0 2px 16px rgba(0,0,0,0.85);
+}
+body:not(.capture) #stage {
+  top: var(--blessing-h, 74px);
+  height: calc(100% - var(--blessing-h, 74px));
+}
+#wish-dock { top: calc(var(--blessing-h, 74px) + max(12px, env(safe-area-inset-top))); }
+@media (max-width: 760px) {
+  #blessing-header { padding: max(8px, env(safe-area-inset-top)) 14px 9px; gap: 5px 10px; }
+  #blessing-header .bh-tag { font-size: 10.5px; padding: 4px 10px; }
+  #blessing-header .bh-text { font-size: 12.5px; line-height: 1.58; letter-spacing: 0.045em; }
+  #wish-dock { top: calc(var(--blessing-h, 74px) + max(10px, env(safe-area-inset-top))); }
+}
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  #blessing-header { padding-top: 6px; padding-bottom: 7px; min-height: 56px; }
+  #blessing-header .bh-text { font-size: 13px; }
+  #wish-dock { top: calc(var(--blessing-h, 56px) + 8px); }
+}
+</style>
 </head>
 <body>
 <div id="stage">
@@ -1133,6 +1190,32 @@ body.orbit-dragging #gl { cursor: grabbing; }
   </div>
 </div>
 
+<!-- 给恋人的祝福签：常驻显示在圣诞树上方，不遮挡圣诞树 -->
+<header id="blessing-header" role="region" aria-label="给恋人的祝福签">
+  <span class="bh-tag">给恋人的祝福签 · 初雪</span>
+  <div class="bh-text">初雪落满肩头时，我第一个想起的是你。愿今年、明年、年年，陪你看雪的人都是我。</div>
+</header>
+<script id="blessing-header-layout">
+(function () {
+  var header = document.getElementById('blessing-header');
+  if (!header) return;
+  var lastH = -1;
+  function syncHeaderHeight() {
+    var h = Math.ceil(header.getBoundingClientRect().height);
+    if (!h) return;
+    if (h !== lastH) {
+      lastH = h;
+      window.__noelHeaderH = h;
+      document.documentElement.style.setProperty('--blessing-h', h + 'px');
+    }
+  }
+  syncHeaderHeight();
+  window.addEventListener('resize', syncHeaderHeight, { passive: true });
+  window.addEventListener('orientationchange', function () { setTimeout(syncHeaderHeight, 260); }, { passive: true });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncHeaderHeight).catch(function () {});
+  if (window.ResizeObserver) new ResizeObserver(syncHeaderHeight).observe(header);
+})();
+</script>
 <!-- ===== 祝福星愿增强：祝福签 / 专属祝福笺 / 许愿星墙 / 烟花 ===== -->
 <div id="wish-dock" role="toolbar" aria-label="祝福与许愿互动">
   <button type="button" class="wish-hud-btn" id="btn-wish-open" title="抽一句祝福，或把祝福写到圣诞树上 (W)">🎐 祝福签</button>
@@ -1247,7 +1330,8 @@ window.ready = false;
   function computeSize() {
     if (CAPTURE) return { W: 1920, H: 1080, SS: 1.5 };
     const vw = Math.max(240, window.innerWidth || 1024);
-    const vh = Math.max(240, window.innerHeight || 768);
+    const headerH = window.__noelHeaderH || 0;   // 顶部「给恋人的祝福签」栏占用高度，镜头只渲染其下方
+    const vh = Math.max(240, (window.innerHeight || 768) - headerH);
     const qMul = qOverride > 0 ? qOverride : 1;
     const base = SMALL ? BUDGET : 2.3e6;                  // 桌面 2.3MP / 手机 0.95MP
     const budget = base * qMul * qMul * Math.pow(0.78, qualityStep);
@@ -4474,7 +4558,7 @@ const WISH_IDEAS = ['家人平安健康', '考试顺利上岸', '和喜欢的人
   const orbit = { yaw: 0, pitch: 0, zoom: 1 };
   window.__noelOrbit = orbit;
 
-  const isUI = (target) => Boolean(target && target.closest && target.closest('#wish-modal, #wish-dock, #blessing-letter, #wish-toast, button, a, input, textarea'));
+  const isUI = (target) => Boolean(target && target.closest && target.closest('#wish-modal, #wish-dock, #blessing-header, #blessing-letter, #wish-toast, button, a, input, textarea'));
   const pointers = new Map();
   let dragging = false;
   let lastX = 0, lastY = 0, pinchDist = 0;
