@@ -3166,7 +3166,7 @@ window.ready = false;
   window.render = function(t) {
     lastT = t;
     window.__noelLastT = t;
-    let cam = fitCamera(getCamera(t), W / H);
+    let cam = fitCamera(getCamera(Math.min(t, LOOP)), W / H);
     if (window.__noelOrbit) cam = applyUserOrbit(cam, window.__noelOrbit);
     const vp = mulMat(perspective(cam.fov * Math.PI / 180, W / H, 0.1, 140), lookAt(cam.eye, cam.center, cam.up));
 
@@ -3329,8 +3329,10 @@ window.ready = false;
   }
 
   let finished = false;
+  let postStart = 0;
   function nowT() {
-    if (finished) return LOOP;
+    // 开场只播放一次；结束后返回持续增长的时间，让粒子、飘雪等氛围动画一直动下去
+    if (finished) return LOOP + (performance.now() - postStart) / 1000;
     const raw = (audioEl && !audioEl.paused && audioEl.readyState >= 2)
       ? audioEl.currentTime
       : (performance.now() - t0) / 1000;
@@ -3378,12 +3380,11 @@ window.ready = false;
     if (window.__dts) window.__dts[window.__dtsN++ % 240] = raw;   // 首轮/次轮帧时间诊断用（不截断）
     if (!booted) bootDone();
     if (!CAPTURE) governor(dt);
-    if (t >= LOOP - 0.001) {
+    if (t >= LOOP - 0.001 && !finished) {
       finished = true;
-      playing = false;
+      postStart = performance.now();
       if (audioEl && !audioEl.paused) audioEl.pause();
       if (hintEl) hintEl.classList.remove('show');
-      return;
     }
     requestAnimationFrame(frame);
   }
