@@ -1102,6 +1102,10 @@
 }
 
 </style>
+<style id="orbit-style">
+#gl { cursor: grab; touch-action: none; }
+body.orbit-dragging #gl { cursor: grabbing; }
+</style>
 </head>
 <body>
 <div id="stage">
@@ -1133,6 +1137,7 @@
 <div id="wish-dock" role="toolbar" aria-label="祝福与许愿互动">
   <button type="button" class="wish-hud-btn" id="btn-wish-open" title="抽一句祝福，或把祝福写到圣诞树上 (W)">🎐 祝福签</button>
   <button type="button" class="wish-hud-btn" id="btn-wish-star" title="写下你的圣诞愿望，点亮许愿星">✦ 许愿星</button>
+  <button type="button" class="wish-hud-btn" id="btn-wish-reset" title="重置旋转与缩放视角 (R)；拖动画面可旋转圣诞树，滚轮/双指可缩放">↺ 视角</button>
 </div>
 <div id="wish-ribbon" role="status" aria-live="polite"><span class="wish-ribbon-star">✦</span><span id="wish-ribbon-text"></span><span class="wish-ribbon-star">✦</span></div>
 <aside id="blessing-letter" aria-label="专属祝福笺" aria-hidden="true">
@@ -3100,6 +3105,45 @@ window.ready = false;
     }
   }
 
+  // 用户自由旋转：围绕圣诞树旋转相机（yaw 水平 / pitch 俯仰 / zoom 缩放），与开场镜头无缝叠加
+  function applyUserOrbit(cam, orbit) {
+    if (!orbit) return cam;
+    const yaw = orbit.yaw || 0;
+    const pitch = orbit.pitch || 0;
+    const zoom = orbit.zoom || 1;
+    if (Math.abs(yaw) < 1e-6 && Math.abs(pitch) < 1e-6 && Math.abs(zoom - 1) < 1e-6) return cam;
+
+    // 水平旋转：同时旋转相机位置与注视点（绕世界 Y 轴），保持原镜头构图，树在画面中的位置不漂移
+    const cyaw = Math.cos(yaw), syaw = Math.sin(yaw);
+    const rotateY = (p) => [p[0] * cyaw + p[2] * syaw, p[1], -p[0] * syaw + p[2] * cyaw];
+    const eyeR = rotateY(cam.eye);
+    const centerR = rotateY(cam.center);
+
+    // 俯仰：围绕注视点旋转相机，限制相机不低于地面，也不翻到树顶背后
+    let ox = eyeR[0] - centerR[0];
+    let oy = eyeR[1] - centerR[1];
+    let oz = eyeR[2] - centerR[2];
+    const horiz = Math.hypot(ox, oz);
+    const dist = Math.hypot(horiz, oy) || 1;
+    const baseElev = Math.atan2(oy, horiz);
+    const minElevByFloor = Math.atan2((floorY + 0.30) - centerR[1], Math.max(horiz, 0.001));
+    let elev = Math.max(baseElev + pitch, minElevByFloor, -0.9);
+    elev = Math.min(elev, 1.15);
+    const cosE = Math.cos(elev), sinE = Math.sin(elev);
+    const ux = horiz > 1e-5 ? ox / horiz : 0;
+    const uz = horiz > 1e-5 ? oz / horiz : 1;
+
+    // 缩放：沿视线方向拉近 / 推远
+    const z = Math.max(0.65, Math.min(1.9, zoom));
+    const d = dist / z;
+    const eye = [
+      centerR[0] + ux * cosE * d,
+      Math.max(floorY + 0.26, centerR[1] + sinE * d),
+      centerR[2] + uz * cosE * d
+    ];
+    return { eye, center: centerR, up: cam.up, fov: cam.fov, lookX: cam.lookX };
+  }
+
   // 竖屏 / 窄屏：相机整体后撤 + 收敛横向偏移，保证整棵树入画；16:9 及更宽时原样返回
   function fitCamera(cam, aspect) {
     const REF = 16 / 9;
@@ -3121,7 +3165,9 @@ window.ready = false;
 
   window.render = function(t) {
     lastT = t;
-    const cam = fitCamera(getCamera(t), W / H);
+    window.__noelLastT = t;
+    let cam = fitCamera(getCamera(t), W / H);
+    if (window.__noelOrbit) cam = applyUserOrbit(cam, window.__noelOrbit);
     const vp = mulMat(perspective(cam.fov * Math.PI / 180, W / H, 0.1, 140), lookAt(cam.eye, cam.center, cam.up));
 
     // Exact 117.2 BPM beat pulse matching Snigellin - Sakura Tears (0.512s/beat, silent breath 6.3-7.98s, huge Drop @ 8.0s!)
@@ -4416,6 +4462,142 @@ const WISH_IDEAS = ['家人平安健康', '考试顺利上岸', '和喜欢的人
     };
 })();
 
+</script>
+<script id="orbit-control-script">
+/**
+ * 圣诞树自由视角：拖动旋转 / 滚轮或双指缩放 / 按钮或 R 键重置
+ */
+(() => {
+  'use strict';
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const orbit = { yaw: 0, pitch: 0, zoom: 1 };
+  window.__noelOrbit = orbit;
+
+  const isUI = (target) => Boolean(target && target.closest && target.closest('#wish-modal, #wish-dock, #blessing-letter, #wish-toast, button, a, input, textarea'));
+  const pointers = new Map();
+  let dragging = false;
+  let lastX = 0, lastY = 0, pinchDist = 0;
+  let raf = 0;
+
+  function applyView() {
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      if (!window.ready || typeof window.render !== 'function' || typeof window.__noelLastT !== 'number') return;
+      try { window.render(window.__noelLastT); } catch (err) { console.warn('[orbit] render failed', err); }
+    });
+  }
+
+  function resetOrbit(showTip = false) {
+    orbit.yaw = 0; orbit.pitch = 0; orbit.zoom = 1;
+    applyView();
+    if (showTip) {
+      const el = document.getElementById('wish-toast');
+      if (el) {
+        el.textContent = '已重置视角 · 拖动画面可继续旋转圣诞树';
+        el.classList.add('show');
+        clearTimeout(resetOrbit._t);
+        resetOrbit._t = setTimeout(() => el.classList.remove('show'), 1900);
+      }
+    }
+  }
+
+  window.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (isUI(e.target)) return;
+    if (!window.ready) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 1) {
+      dragging = true;
+      lastX = e.clientX; lastY = e.clientY;
+      document.body.classList.add('orbit-dragging');
+    } else if (pointers.size === 2) {
+      dragging = false;
+      const pts = Array.from(pointers.values());
+      pinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    }
+  }, { passive: true });
+
+  window.addEventListener('pointermove', (e) => {
+    const p = pointers.get(e.pointerId);
+    if (!p) return;
+    p.x = e.clientX; p.y = e.clientY;
+    if (pointers.size === 2) {
+      const pts = Array.from(pointers.values());
+      const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      if (pinchDist > 0 && d > 0) {
+        orbit.zoom = clamp(orbit.zoom * (d / pinchDist), 0.65, 1.9);
+        applyView();
+      }
+      pinchDist = d;
+      return;
+    }
+    if (!dragging) return;
+    const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    if (dx === 0 && dy === 0) return;
+    orbit.yaw += dx * 0.0075;
+    orbit.pitch = clamp(orbit.pitch + dy * 0.0045, -0.95, 0.95);
+    applyView();
+  }, { passive: true });
+
+  function endPointer(e) {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) pinchDist = 0;
+    if (pointers.size === 0) {
+      dragging = false;
+      document.body.classList.remove('orbit-dragging');
+    } else if (pointers.size === 1) {
+      const p = Array.from(pointers.values())[0];
+      lastX = p.x; lastY = p.y;
+      dragging = true;
+    }
+  }
+  window.addEventListener('pointerup', endPointer, { passive: true });
+  window.addEventListener('pointercancel', endPointer, { passive: true });
+  window.addEventListener('blur', () => {
+    pointers.clear(); dragging = false; pinchDist = 0;
+    document.body.classList.remove('orbit-dragging');
+  });
+
+  window.addEventListener('wheel', (e) => {
+    if (isUI(e.target) || !window.ready) return;
+    e.preventDefault();
+    orbit.zoom = clamp(orbit.zoom * Math.exp(-e.deltaY * 0.0011), 0.65, 1.9);
+    applyView();
+  }, { passive: false });
+
+  document.getElementById('btn-wish-reset')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    resetOrbit(true);
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key.toLowerCase() === 'r') resetOrbit(true);
+  });
+
+  // 首次就绪后展示一次操作提示
+  let announced = false;
+  function announce() {
+    if (announced) return;
+    if (!window.ready) { setTimeout(announce, 500); return; }
+    announced = true;
+    setTimeout(() => {
+      const el = document.getElementById('wish-toast');
+      if (!el || el.classList.contains('show')) return;
+      el.textContent = '拖动画面旋转圣诞树 · 滚轮 / 双指缩放 · 双击放烟花';
+      el.classList.add('show');
+      setTimeout(() => { if (el.textContent.includes('拖动画面旋转圣诞树')) el.classList.remove('show'); }, 4600);
+    }, 1500);
+  }
+  setTimeout(announce, 800);
+
+  window.NOEL_ORBIT = { orbit, reset: () => resetOrbit(false), apply: applyView };
+})();
 </script>
 </body>
 </html>
