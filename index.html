@@ -1163,10 +1163,235 @@ body:not(.capture) #stage {
   #wish-dock { top: calc(var(--blessing-h, 56px) + 8px); }
 }
 </style>
+<style id="fun-style">
+/* ===== 趣味玩法：换肤 / 暴雪 / 铃音 / 星尘拖尾 / 今日运势 ===== */
+#gl { transition: filter 0.45s ease; }
+
+#fun-snow-canvas, #fun-sparkle-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+}
+
+.fun-panel {
+    position: fixed;
+    top: calc(var(--blessing-h, 74px) + 60px);
+    right: 16px;
+    z-index: 55;
+    width: min(336px, calc(100vw - 20px));
+    max-height: calc(100vh - var(--blessing-h, 74px) - 78px);
+    overflow-y: auto;
+    padding: 15px 15px 13px;
+    border-radius: 17px;
+    border: 1px solid rgba(235, 210, 160, 0.26);
+    background:
+        radial-gradient(circle at 94% 0%, rgba(255, 210, 130, 0.13), transparent 46%),
+        linear-gradient(155deg, rgba(22, 19, 24, 0.975), rgba(6, 6, 10, 0.98));
+    box-shadow:
+        0 24px 70px rgba(0, 0, 0, 0.62),
+        0 0 60px rgba(255, 198, 100, 0.08),
+        inset 0 1px rgba(255, 255, 255, 0.06);
+    color: #fff4e2;
+    font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(235, 200, 140, 0.34) transparent;
+    animation: funPanelIn 0.24s ease both;
+}
+
+.fun-panel::-webkit-scrollbar { width: 5px; }
+.fun-panel::-webkit-scrollbar-thumb { background: rgba(235, 200, 140, 0.32); border-radius: 99px; }
+
+@keyframes funPanelIn {
+    from { opacity: 0; transform: translateY(-7px) scale(0.985); }
+    to { opacity: 1; transform: none; }
+}
+
+.fun-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 11px;
+}
+
+.fun-head-title {
+    font-family: "Songti SC", "STSong", "Noto Serif SC", "SimSun", serif;
+    font-size: 17px;
+    letter-spacing: 0.08em;
+    color: #ffe3ac;
+    text-shadow: 0 0 18px rgba(255, 198, 100, 0.24);
+}
+
+.fun-close {
+    flex: 0 0 auto;
+    width: 27px;
+    height: 27px;
+    border-radius: 50%;
+    border: 1px solid rgba(235, 210, 160, 0.2);
+    background: rgba(255, 255, 255, 0.04);
+    color: rgba(255, 235, 205, 0.78);
+    font-size: 17px;
+    line-height: 1;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.fun-close:hover {
+    color: #fff;
+    border-color: rgba(255, 225, 170, 0.55);
+    background: rgba(255, 216, 150, 0.1);
+}
+
+.fun-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.fun-item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(235, 205, 150, 0.16);
+    background: rgba(255, 230, 190, 0.045);
+    color: #fff4e2;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s ease;
+}
+
+.fun-item:hover {
+    border-color: rgba(255, 220, 160, 0.44);
+    background: rgba(255, 220, 160, 0.1);
+    transform: translateY(-1px);
+}
+
+.fun-item:focus-visible {
+    outline: 1px solid #ffe2a6;
+    outline-offset: 2px;
+}
+
+.fun-item b {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #fff4df;
+    letter-spacing: 0.03em;
+}
+
+.fun-item small {
+    font-size: 10.5px;
+    line-height: 1.5;
+    color: rgba(235, 214, 180, 0.64);
+}
+
+.fun-item.active {
+    border-color: rgba(255, 220, 160, 0.52);
+    background: rgba(255, 214, 150, 0.11);
+    box-shadow: inset 0 0 0 1px rgba(255, 225, 170, 0.08);
+}
+
+.fun-item.active small { color: rgba(255, 231, 195, 0.82); }
+
+.fun-note {
+    margin: 10px 2px 0;
+    font-size: 10.5px;
+    line-height: 1.65;
+    color: rgba(210, 192, 166, 0.52);
+}
+
+.fun-luck-card {
+    margin-top: 11px;
+    padding: 13px 14px 12px;
+    border-radius: 14px;
+    border: 1px solid rgba(235, 205, 150, 0.28);
+    background:
+        radial-gradient(circle at 96% 0%, rgba(255, 214, 140, 0.14), transparent 48%),
+        linear-gradient(150deg, rgba(48, 36, 22, 0.9), rgba(14, 12, 16, 0.95));
+    box-shadow: inset 0 1px rgba(255, 255, 255, 0.06);
+    animation: funLuckIn 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes funLuckIn {
+    from { opacity: 0; transform: translateY(7px) scale(0.985); }
+    to { opacity: 1; transform: none; }
+}
+
+.fun-luck-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 7px;
+}
+
+.fun-luck-level {
+    font-family: "Songti SC", "STSong", "Noto Serif SC", "SimSun", serif;
+    font-size: 16px;
+    color: #ffe3a8;
+    letter-spacing: 0.1em;
+}
+
+.fun-luck-date {
+    font-size: 10px;
+    color: rgba(230, 205, 165, 0.56);
+    letter-spacing: 0.06em;
+}
+
+.fun-luck-text {
+    margin: 0 0 10px;
+    font-family: "Songti SC", "STSong", "Noto Serif SC", "SimSun", serif;
+    font-size: 13px;
+    line-height: 1.82;
+    color: #fff4e2;
+    letter-spacing: 0.03em;
+}
+
+.fun-luck-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 10px;
+    font-size: 11px;
+    line-height: 1.55;
+    color: rgba(235, 216, 184, 0.68);
+}
+
+.fun-luck-meta b {
+    color: #ffe1a3;
+    font-weight: 500;
+}
+
+.fun-luck-meta .wide { grid-column: 1 / -1; }
+
+@media (max-width: 760px) {
+    .fun-panel {
+        top: calc(var(--blessing-h, 74px) + 54px);
+        right: 10px;
+        width: min(340px, calc(100vw - 20px));
+        max-height: calc(100vh - var(--blessing-h, 74px) - 68px);
+        padding: 13px 13px 11px;
+    }
+    .fun-item { padding: 9px 11px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fun-panel, .fun-luck-card { animation: none; }
+}
+
+</style>
 </head>
 <body>
 <div id="stage">
 <canvas id="gl"></canvas>
+<canvas id="fun-snow-canvas" aria-hidden="true"></canvas>
+<canvas id="fun-sparkle-canvas" aria-hidden="true"></canvas>
 <div id="overlay">
   <div class="title-block">
     <div class="eyebrow" id="elEyebrow">CHRISTMAS BLESSINGS · 2026</div>
@@ -1220,6 +1445,7 @@ body:not(.capture) #stage {
 <div id="wish-dock" role="toolbar" aria-label="祝福与许愿互动">
   <button type="button" class="wish-hud-btn" id="btn-wish-open" title="抽一句祝福，或把祝福写到圣诞树上 (W)">🎐 祝福签</button>
   <button type="button" class="wish-hud-btn" id="btn-wish-star" title="写下你的圣诞愿望，点亮许愿星">✦ 许愿星</button>
+  <button type="button" class="wish-hud-btn" id="btn-fun-open" title="打开趣味玩法：换肤、暴雪、铃音、星尘拖尾、今日运势" aria-expanded="false" aria-controls="fun-panel">🎁 玩法</button>
   <button type="button" class="wish-hud-btn" id="btn-wish-reset" title="重置旋转与缩放视角 (R)；拖动画面可旋转圣诞树，滚轮/双指可缩放">↺ 视角</button>
 </div>
 <div id="wish-ribbon" role="status" aria-live="polite"><span class="wish-ribbon-star">✦</span><span id="wish-ribbon-text"></span><span class="wish-ribbon-star">✦</span></div>
@@ -1231,6 +1457,23 @@ body:not(.capture) #stage {
   <div class="bl-sign" id="bl-sign"></div>
 </aside>
 <canvas id="wish-sky" aria-hidden="true"></canvas>
+
+<!-- 趣味玩法面板 -->
+<aside id="fun-panel" class="fun-panel hidden" aria-label="趣味玩法" role="region">
+  <div class="fun-head">
+    <div class="fun-head-title">🎁 趣味玩法</div>
+    <button class="fun-close" id="fun-close" type="button" aria-label="关闭趣味玩法">×</button>
+  </div>
+  <div class="fun-grid">
+    <button class="fun-item" id="fun-skin" type="button"><b>🎨 圣诞换肤</b><small>当前皮肤：<span id="fun-skin-name">鎏金原色</span> · 点一下换一种颜色</small></button>
+    <button class="fun-item" id="fun-snow" type="button" aria-pressed="false"><b>❄️ 暴雪模式</b><small>暴雪模式：已关闭</small></button>
+    <button class="fun-item" id="fun-bell" type="button" aria-pressed="false"><b>🔔 圣诞铃音</b><small>点一下，摇响一段小旋律</small></button>
+    <button class="fun-item active" id="fun-sparkle" type="button" aria-pressed="true"><b>✨ 星尘拖尾</b><small>星尘拖尾：已开启，移动 / 拖动时留下星尘</small></button>
+    <button class="fun-item" id="fun-luck" type="button"><b>🍀 今日运势</b><small>抽一枚今日幸运签：幸运色、幸运物、宜与忌</small></button>
+  </div>
+  <div id="fun-luck-card" class="fun-luck-card hidden" aria-live="polite"></div>
+  <p class="fun-note">小提示：换肤会作用于整棵粒子圣诞树；暴雪与星尘拖尾都可以随时开关，设置会记在本机。</p>
+</aside>
 
 <div id="wish-modal" class="wish-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="wish-modal-title">
   <div class="modal-card wish-card">
@@ -4683,6 +4926,550 @@ const WISH_IDEAS = ['家人平安健康', '考试顺利上岸', '和喜欢的人
 
   window.NOEL_ORBIT = { orbit, reset: () => resetOrbit(false), apply: applyView };
 })();
+</script>
+<script id="fun-script">
+/**
+ * 趣味玩法：圣诞换肤 / 暴雪模式 / 圣诞铃音 / 星尘拖尾 / 今日运势
+ * 全部独立运行，不影响原 WebGL 渲染与旋转控制。
+ */
+(() => {
+    'use strict';
+    const $ = (id) => document.getElementById(id);
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const STORAGE_KEY = 'noel-gold:fun:v1';
+
+    const SKINS = [
+        { name: '鎏金原色', filter: '' },
+        { name: '玫瑰金', filter: 'hue-rotate(-30deg) saturate(1.12) brightness(1.04)' },
+        { name: '极光蓝', filter: 'hue-rotate(165deg) saturate(1.18) brightness(1.05)' },
+        { name: '翡翠绿', filter: 'hue-rotate(85deg) saturate(1.05) brightness(1.02)' },
+        { name: '紫夜', filter: 'hue-rotate(235deg) saturate(1.12) brightness(1.04)' },
+    ];
+
+    const SONGS = [
+        {
+            name: '铃儿响叮当',
+            notes: [
+                [76, 0, 0.3], [76, 0.35, 0.3], [76, 0.7, 0.5],
+                [76, 1.25, 0.3], [76, 1.6, 0.3], [76, 1.95, 0.45],
+                [76, 2.5, 0.3], [79, 2.85, 0.3], [72, 3.2, 0.3],
+                [74, 3.55, 0.3], [76, 3.9, 0.9],
+            ],
+        },
+        {
+            name: '我们祝你圣诞快乐',
+            notes: [
+                [67, 0, 0.35], [72, 0.4, 0.35], [72, 0.8, 0.2],
+                [74, 1.05, 0.2], [72, 1.3, 0.2], [71, 1.55, 0.35],
+                [69, 1.95, 0.35], [69, 2.35, 0.35], [67, 2.7, 0.35],
+                [72, 3.1, 0.35], [74, 3.5, 0.35], [72, 3.9, 0.35],
+                [71, 4.3, 0.35], [69, 4.7, 0.35], [67, 5.1, 0.5],
+            ],
+        },
+        {
+            name: '小星星',
+            notes: [
+                [60, 0, 0.36], [60, 0.42, 0.36], [67, 0.84, 0.36], [67, 1.26, 0.36],
+                [69, 1.68, 0.36], [69, 2.1, 0.36], [67, 2.52, 0.66],
+                [65, 3.3, 0.36], [65, 3.72, 0.36], [64, 4.14, 0.36], [64, 4.56, 0.36],
+                [62, 4.98, 0.36], [62, 5.4, 0.36], [60, 5.82, 0.7],
+            ],
+        },
+    ];
+
+    const FORTUNES = [
+        { level: '上上签', text: '今天适合把喜欢说出口，也适合多吃一块小蛋糕。', color: '香槟金', num: 7, item: '热可可', good: '许愿、拥抱、发消息给想念的人', bad: '熬夜和胡思乱想' },
+        { level: '甜心签', text: '会有一个小小的惊喜，恰好落在你今天经过的路上。', color: '樱花粉', num: 3, item: '草莓糖', good: '散步、表白、对镜夸自己', bad: '自我怀疑' },
+        { level: '暴富签', text: '财运像圣诞彩灯一样一闪一闪，记得留意身边的小机会。', color: '熔金', num: 8, item: '红色钱包', good: '记账、尝试新事物、请自己喝奶茶', bad: '冲动消费' },
+        { level: '锦鲤签', text: '好运正在向你游来，今天开口求助会有人愿意帮你。', color: '极光蓝', num: 6, item: '围巾', good: '社交、面试、提交作品', bad: '闷闷不乐' },
+        { level: '桃花签', text: '你笑起来的样子很招人喜欢，多笑几次，缘分就会靠近一点。', color: '玫瑰红', num: 9, item: '小镜子', good: '打扮、约会、欣赏自己', bad: '宅着不动' },
+        { level: '平安签', text: '平平安安就是最大的好运，今天适合早点休息、抱抱喜欢的人。', color: '初雪白', num: 1, item: '毛绒袜', good: '早睡、泡脚、给家人打电话', bad: '焦虑和熬夜' },
+        { level: '灵感签', text: '脑海里会冒出一个很棒的点子，快拿手机记下来。', color: '森林绿', num: 4, item: '笔记本', good: '创作、学习、整理房间', bad: '拖延' },
+        { level: '元气签', text: '今天的你充满电量，做什么都顺顺利利。', color: '暖阳橙', num: 5, item: '一颗橘子', good: '运动、出门晒太阳、完成计划', bad: '久坐' },
+    ];
+
+    const state = { skin: 0, snow: false, sparkles: true, bellSong: 0, luck: null };
+    try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+            const saved = JSON.parse(raw);
+            if (saved && typeof saved === 'object') {
+                if (Number.isInteger(saved.skin) && saved.skin >= 0 && saved.skin < SKINS.length) state.skin = saved.skin;
+                if (typeof saved.snow === 'boolean') state.snow = saved.snow;
+                if (typeof saved.sparkles === 'boolean') state.sparkles = saved.sparkles;
+                if (Number.isInteger(saved.bellSong) && saved.bellSong >= 0) state.bellSong = saved.bellSong % SONGS.length;
+                if (saved.luck && typeof saved.luck === 'object' && saved.luck.text) state.luck = saved.luck;
+            }
+        }
+    } catch (e) { /* 忽略损坏的本地存储 */ }
+
+    function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* 隐私模式忽略 */ }
+    }
+
+    let notifyTimer = 0;
+    function notify(message, duration = 2300) {
+        const el = $('wish-toast');
+        if (!el) return;
+        el.textContent = message;
+        el.classList.add('show');
+        clearTimeout(notifyTimer);
+        notifyTimer = setTimeout(() => el.classList.remove('show'), duration);
+    }
+
+    const isUiTarget = (target) => Boolean(
+        target && target.closest &&
+        target.closest('#wish-modal, #wish-dock, #fun-panel, #blessing-header, #blessing-letter, #wish-toast, button, a, input, textarea')
+    );
+
+    // ─────────────────────────── 面板 ───────────────────────────
+    const panel = $('fun-panel');
+    const openBtn = $('btn-fun-open');
+    function setPanel(open) {
+        if (!panel) return;
+        panel.classList.toggle('hidden', !open);
+        openBtn?.setAttribute('aria-expanded', String(open));
+        openBtn?.classList.toggle('active', open);
+    }
+    openBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setPanel(panel.classList.contains('hidden'));
+    });
+    $('fun-close')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setPanel(false);
+    });
+    document.addEventListener('pointerdown', (e) => {
+        if (!panel || panel.classList.contains('hidden')) return;
+        if (panel.contains(e.target) || openBtn?.contains(e.target)) return;
+        setPanel(false);
+    });
+    window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && panel && !panel.classList.contains('hidden')) setPanel(false);
+    });
+
+    // ─────────────────────────── 1) 圣诞换肤 ───────────────────────────
+    const glCanvas = $('gl');
+    const skinName = $('fun-skin-name');
+    function applySkin() {
+        const skin = SKINS[state.skin];
+        if (glCanvas) glCanvas.style.filter = skin.filter || '';
+        if (skinName) skinName.textContent = skin.name;
+    }
+    $('fun-skin')?.addEventListener('click', () => {
+        state.skin = (state.skin + 1) % SKINS.length;
+        applySkin();
+        saveState();
+        notify(`🎨 已切换为「${SKINS[state.skin].name}」`, 2000);
+    });
+
+    // ─────────────────────────── 2) 暴雪模式 ───────────────────────────
+    const snowCanvas = $('fun-snow-canvas');
+    const snowCtx = snowCanvas ? snowCanvas.getContext('2d') : null;
+    let snowW = 1, snowH = 1, snowDpr = 1;
+    let snowFlakes = [], snowRaf = 0, snowLast = 0, snowOn = false;
+
+    function makeFlake(anywhere) {
+        const r = 0.9 + Math.pow(Math.random(), 1.4) * 2.7;
+        const pick = Math.random();
+        return {
+            x: Math.random() * snowW,
+            y: anywhere ? Math.random() * snowH : -10,
+            r,
+            vy: 14 + r * 7 + Math.random() * 24,
+            drift: 8 + Math.random() * 22,
+            phase: Math.random() * Math.PI * 2,
+            spin: (Math.random() - 0.5) * 1.6,
+            rot: Math.random() * Math.PI,
+            alpha: 0.28 + Math.random() * 0.55,
+            tint: pick < 0.28 ? '255,226,170' : (pick < 0.64 ? '255,250,240' : '214,238,255'),
+        };
+    }
+    function initSnow() {
+        const n = clamp(Math.round(snowW * snowH / 12000), 28, 150);
+        snowFlakes = Array.from({ length: n }, () => makeFlake(true));
+    }
+    function resizeSnow() {
+        if (!snowCanvas || !snowCtx) return;
+        const stage = $('stage');
+        if (!stage) return;
+        const r = stage.getBoundingClientRect();
+        snowW = Math.max(1, Math.round(r.width));
+        snowH = Math.max(1, Math.round(r.height));
+        snowDpr = Math.min(window.devicePixelRatio || 1, 2);
+        snowCanvas.width = Math.round(snowW * snowDpr);
+        snowCanvas.height = Math.round(snowH * snowDpr);
+        snowCtx.setTransform(snowDpr, 0, 0, snowDpr, 0, 0);
+        initSnow();
+    }
+    function drawSnow(now) {
+        if (!snowOn || !snowCtx) { snowRaf = 0; return; }
+        const dt = Math.min(0.05, Math.max(0.001, (now - snowLast) / 1000));
+        snowLast = now;
+        snowCtx.clearRect(0, 0, snowW, snowH);
+        snowCtx.globalCompositeOperation = 'lighter';
+        const t = now / 1000;
+        for (const f of snowFlakes) {
+            f.y += f.vy * dt;
+            f.x += Math.sin(t * 0.7 + f.phase) * f.drift * dt + 4 * dt;
+            f.rot += f.spin * dt;
+            if (f.y > snowH + 12) { Object.assign(f, makeFlake(false)); f.y = -10; }
+            if (f.x > snowW + 12) f.x = -10;
+            if (f.x < -12) f.x = snowW + 10;
+            snowCtx.save();
+            snowCtx.translate(f.x, f.y);
+            snowCtx.rotate(f.rot);
+            if (f.r >= 1.9) {
+                snowCtx.strokeStyle = `rgba(${f.tint},${f.alpha})`;
+                snowCtx.lineWidth = Math.max(0.6, f.r * 0.38);
+                snowCtx.beginPath();
+                for (let k = 0; k < 3; k++) {
+                    const ang = k * Math.PI / 3;
+                    snowCtx.moveTo(-Math.cos(ang) * f.r * 1.45, -Math.sin(ang) * f.r * 1.45);
+                    snowCtx.lineTo(Math.cos(ang) * f.r * 1.45, Math.sin(ang) * f.r * 1.45);
+                }
+                snowCtx.stroke();
+            } else {
+                snowCtx.fillStyle = `rgba(${f.tint},${f.alpha})`;
+                snowCtx.beginPath();
+                snowCtx.arc(0, 0, f.r, 0, Math.PI * 2);
+                snowCtx.fill();
+            }
+            snowCtx.restore();
+        }
+        snowCtx.globalCompositeOperation = 'source-over';
+        snowRaf = requestAnimationFrame(drawSnow);
+    }
+    function setSnow(on, persist = true) {
+        snowOn = Boolean(on);
+        state.snow = snowOn;
+        if (persist) saveState();
+        if (snowCtx) {
+            if (snowOn) {
+                resizeSnow();
+                snowLast = performance.now();
+                if (!snowRaf) snowRaf = requestAnimationFrame(drawSnow);
+            } else {
+                if (snowRaf) cancelAnimationFrame(snowRaf);
+                snowRaf = 0;
+                snowCtx.clearRect(0, 0, snowW, snowH);
+            }
+        }
+        const btn = $('fun-snow');
+        if (btn) {
+            btn.classList.toggle('active', snowOn);
+            btn.setAttribute('aria-pressed', String(snowOn));
+            const small = btn.querySelector('small');
+            if (small) small.textContent = snowOn ? '暴雪模式：已开启，正下着大雪' : '暴雪模式：已关闭';
+        }
+    }
+    $('fun-snow')?.addEventListener('click', () => {
+        setSnow(!snowOn);
+        notify(snowOn ? '❄️ 暴雪模式开启，让雪下得更大一点' : '❄️ 暴雪模式已关闭', 2000);
+    });
+
+    // ─────────────────────────── 3) 星尘拖尾 ───────────────────────────
+    const sparkCanvas = $('fun-sparkle-canvas');
+    const sparkCtx = sparkCanvas ? sparkCanvas.getContext('2d') : null;
+    let sparkW = 1, sparkH = 1, sparkDpr = 1;
+    let sparkParticles = [], sparkRaf = 0, sparkLast = 0, sparkOn = Boolean(state.sparkles);
+    let lastSpawnX = -999, lastSpawnY = -999;
+
+    function resizeSpark() {
+        if (!sparkCanvas || !sparkCtx) return;
+        const stage = $('stage');
+        if (!stage) return;
+        const r = stage.getBoundingClientRect();
+        sparkW = Math.max(1, Math.round(r.width));
+        sparkH = Math.max(1, Math.round(r.height));
+        sparkDpr = Math.min(window.devicePixelRatio || 1, 2);
+        sparkCanvas.width = Math.round(sparkW * sparkDpr);
+        sparkCanvas.height = Math.round(sparkH * sparkDpr);
+        sparkCtx.setTransform(sparkDpr, 0, 0, sparkDpr, 0, 0);
+    }
+    function ensureSparkLoop() {
+        if (sparkRaf || !sparkCtx) return;
+        sparkLast = performance.now();
+        sparkRaf = requestAnimationFrame(drawSparkles);
+    }
+    function spawnSpark(x, y, count = 1, burst = false) {
+        if (!sparkOn || !sparkCtx) return;
+        for (let i = 0; i < count; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = burst ? 0.6 + Math.random() * 2.6 : 0.15 + Math.random() * 0.8;
+            const ci = Math.random();
+            sparkParticles.push({
+                x, y,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed - 0.3,
+                life: 1,
+                decay: (burst ? 0.018 : 0.025) + Math.random() * 0.018,
+                size: 0.7 + Math.random() * 1.7,
+                rot: Math.random() * Math.PI,
+                spin: (Math.random() - 0.5) * 7,
+                color: ci < 0.55 ? '255,224,160' : (ci < 0.82 ? '255,250,235' : '190,229,255'),
+            });
+        }
+        ensureSparkLoop();
+    }
+    function drawSparkles(now) {
+        const dt = Math.min(3, Math.max(0.3, (now - sparkLast) / 16.67));
+        sparkLast = now;
+        if (!sparkCtx) { sparkRaf = 0; return; }
+        sparkCtx.clearRect(0, 0, sparkW, sparkH);
+        sparkCtx.globalCompositeOperation = 'lighter';
+        for (let i = sparkParticles.length - 1; i >= 0; i--) {
+            const p = sparkParticles[i];
+            p.life -= p.decay * dt;
+            if (p.life <= 0) { sparkParticles.splice(i, 1); continue; }
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.vy += 0.012 * dt;
+            p.vx *= Math.pow(0.985, dt);
+            p.rot += p.spin * dt;
+            const a = Math.min(1, p.life * 1.1);
+            const s = p.size * (0.6 + p.life);
+            sparkCtx.save();
+            sparkCtx.translate(p.x, p.y);
+            sparkCtx.rotate(p.rot);
+            sparkCtx.fillStyle = `rgba(${p.color},${a})`;
+            sparkCtx.beginPath();
+            sparkCtx.moveTo(0, -s * 2.2);
+            sparkCtx.quadraticCurveTo(s * 0.35, -s * 0.35, s * 2.2, 0);
+            sparkCtx.quadraticCurveTo(s * 0.35, s * 0.35, 0, s * 2.2);
+            sparkCtx.quadraticCurveTo(-s * 0.35, s * 0.35, -s * 2.2, 0);
+            sparkCtx.quadraticCurveTo(-s * 0.35, -s * 0.35, 0, -s * 2.2);
+            sparkCtx.fill();
+            sparkCtx.restore();
+        }
+        sparkCtx.globalCompositeOperation = 'source-over';
+        if (sparkParticles.length) sparkRaf = requestAnimationFrame(drawSparkles);
+        else {
+            sparkRaf = 0;
+            sparkCtx.clearRect(0, 0, sparkW, sparkH);
+        }
+    }
+    function setSparkles(on, persist = true) {
+        sparkOn = Boolean(on);
+        state.sparkles = sparkOn;
+        if (persist) saveState();
+        const btn = $('fun-sparkle');
+        if (btn) {
+            btn.classList.toggle('active', sparkOn);
+            btn.setAttribute('aria-pressed', String(sparkOn));
+            const small = btn.querySelector('small');
+            if (small) small.textContent = sparkOn ? '星尘拖尾：已开启，移动 / 拖动时留下星尘' : '星尘拖尾：已关闭';
+        }
+        if (!sparkOn && sparkCtx) {
+            if (sparkRaf) cancelAnimationFrame(sparkRaf);
+            sparkRaf = 0;
+            sparkParticles = [];
+            sparkCtx.clearRect(0, 0, sparkW, sparkH);
+        }
+    }
+    $('fun-sparkle')?.addEventListener('click', () => {
+        setSparkles(!sparkOn);
+        notify(sparkOn ? '✨ 星尘拖尾已开启，动动鼠标 / 手指试试' : '✨ 星尘拖尾已关闭', 2000);
+    });
+    window.addEventListener('pointermove', (e) => {
+        if (!sparkOn || !sparkCtx || isUiTarget(e.target)) return;
+        const stage = $('stage');
+        if (!stage) return;
+        const r = stage.getBoundingClientRect();
+        const x = e.clientX - r.left;
+        const y = e.clientY - r.top;
+        if (x < 0 || y < 0 || x > sparkW || y > sparkH) return;
+        if (Math.hypot(x - lastSpawnX, y - lastSpawnY) < 7) return;
+        lastSpawnX = x; lastSpawnY = y;
+        spawnSpark(x, y, e.pointerType === 'touch' ? 2 : 1, false);
+    }, { passive: true });
+    window.addEventListener('pointerdown', (e) => {
+        if (!sparkOn || !sparkCtx || isUiTarget(e.target)) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        const stage = $('stage');
+        if (!stage) return;
+        const r = stage.getBoundingClientRect();
+        const x = e.clientX - r.left;
+        const y = e.clientY - r.top;
+        if (x < 0 || y < 0 || x > sparkW || y > sparkH) return;
+        spawnSpark(x, y, 6, true);
+    }, { passive: true });
+
+    // ─────────────────────────── 4) 圣诞铃音 ───────────────────────────
+    let audioCtx = null;
+    let bellNodes = [];
+    let bellMaster = null;
+    let bellPlaying = false;
+    let bellStopTimer = 0;
+
+    function getAudioCtx() {
+        if (!audioCtx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            try { audioCtx = new AC(); } catch (e) { return null; }
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        return audioCtx;
+    }
+    function updateBellUI(text) {
+        const small = $('fun-bell')?.querySelector('small');
+        if (small) small.textContent = text || '点一下，摇响一段小旋律';
+        $('fun-bell')?.classList.toggle('active', Boolean(text));
+        $('fun-bell')?.setAttribute('aria-pressed', String(Boolean(text)));
+    }
+    function stopBell() {
+        for (const n of bellNodes) { try { n.stop(); } catch (e) { /* 已结束 */ } }
+        bellNodes = [];
+        if (bellMaster) { try { bellMaster.disconnect(); } catch (e) {} bellMaster = null; }
+        clearTimeout(bellStopTimer);
+        bellPlaying = false;
+        updateBellUI('');
+    }
+    function playBellSong() {
+        const ctx = getAudioCtx();
+        if (!ctx) { notify('当前浏览器不支持音频播放', 2300); return; }
+        stopBell();
+        const song = SONGS[state.bellSong % SONGS.length];
+        state.bellSong = (state.bellSong + 1) % SONGS.length;
+        saveState();
+        const base = ctx.currentTime + 0.04;
+        const master = ctx.createGain();
+        master.gain.value = 0.28;
+        master.connect(ctx.destination);
+        bellMaster = master;
+        let maxEnd = 0;
+        for (const [midi, start, dur] of song.notes) {
+            const when = base + start;
+            const freq = 440 * Math.pow(2, (midi - 69) / 12);
+            const env = ctx.createGain();
+            env.gain.setValueAtTime(0.0001, when);
+            env.gain.exponentialRampToValueAtTime(0.16, when + 0.014);
+            env.gain.exponentialRampToValueAtTime(0.0001, when + dur * 1.6);
+            env.connect(master);
+            [1, 2.01, 3.0].forEach((mult, i) => {
+                const osc = ctx.createOscillator();
+                osc.type = 'sine';
+                osc.frequency.value = freq * mult;
+                const og = ctx.createGain();
+                og.gain.value = [1, 0.3, 0.12][i];
+                osc.connect(og);
+                og.connect(env);
+                osc.start(when);
+                osc.stop(when + dur * 1.6 + 0.08);
+                bellNodes.push(osc);
+            });
+            maxEnd = Math.max(maxEnd, start + dur * 1.6);
+        }
+        bellPlaying = true;
+        updateBellUI(`正在播放：${song.name}（再点切换下一首）`);
+        bellStopTimer = setTimeout(() => {
+            bellPlaying = false;
+            updateBellUI('');
+        }, (maxEnd + 0.3) * 1000);
+    }
+    $('fun-bell')?.addEventListener('click', playBellSong);
+
+    // ─────────────────────────── 5) 今日运势 ───────────────────────────
+    function todayKey() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function renderLuck() {
+        const card = $('fun-luck-card');
+        if (!card) return;
+        const l = state.luck;
+        if (!l || l.date !== todayKey() || !l.text) {
+            card.classList.add('hidden');
+            card.textContent = '';
+            return;
+        }
+        card.textContent = '';
+        const top = document.createElement('div');
+        top.className = 'fun-luck-top';
+        const level = document.createElement('span');
+        level.className = 'fun-luck-level';
+        level.textContent = `🍀 ${l.level || '今日幸运签'}`;
+        const date = document.createElement('span');
+        date.className = 'fun-luck-date';
+        date.textContent = l.dateLabel || todayKey();
+        top.append(level, date);
+        const text = document.createElement('p');
+        text.className = 'fun-luck-text';
+        text.textContent = l.text || '';
+        const meta = document.createElement('div');
+        meta.className = 'fun-luck-meta';
+        const items = [
+            ['幸运色', l.color],
+            ['幸运数字', String(l.num ?? '')],
+            ['幸运物', l.item],
+            ['今日宜', l.good, true],
+            ['今日忌', l.bad, true],
+        ];
+        for (const [label, val, wide] of items) {
+            if (!val) continue;
+            const span = document.createElement('span');
+            if (wide) span.className = 'wide';
+            span.append(document.createTextNode(`${label} `));
+            const b = document.createElement('b');
+            b.textContent = val;
+            span.appendChild(b);
+            meta.appendChild(span);
+        }
+        card.append(top, text, meta);
+        card.classList.remove('hidden');
+    }
+    $('fun-luck')?.addEventListener('click', () => {
+        const today = todayKey();
+        if (state.luck && state.luck.date === today && state.luck.text) {
+            renderLuck();
+            notify('🍀 今日运势已经抽过啦，明天再来抽新的吧', 2600);
+            return;
+        }
+        const now = new Date();
+        const pick = FORTUNES[Math.floor(Math.random() * FORTUNES.length)];
+        state.luck = Object.assign({
+            date: today,
+            dateLabel: `${now.getMonth() + 1}月${now.getDate()}日`,
+        }, pick);
+        saveState();
+        renderLuck();
+        notify('🍀 今日幸运签已送达，就在玩法面板里 ✦', 2800);
+    });
+
+    // ─────────────────────────── 尺寸同步与初始化 ───────────────────────────
+    function resizeAll() {
+        resizeSnow();
+        resizeSpark();
+    }
+    window.addEventListener('resize', resizeAll, { passive: true });
+    window.addEventListener('orientationchange', () => setTimeout(resizeAll, 300), { passive: true });
+    if (window.ResizeObserver) {
+        const stage = $('stage');
+        if (stage) {
+            try { new ResizeObserver(resizeAll).observe(stage); } catch (e) { /* 忽略 */ }
+        }
+    }
+
+    function initFun() {
+        applySkin();
+        resizeAll();
+        setSnow(state.snow, false);
+        setSparkles(state.sparkles, false);
+        renderLuck();
+        setPanel(false);
+    }
+    initFun();
+
+    window.NOEL_FUN = {
+        state,
+        skins: SKINS.map((s) => s.name),
+        songs: SONGS.map((s) => s.name),
+        fortunes: FORTUNES.length,
+        resetSparkles: () => setSparkles(state.sparkles, false),
+        getBell: () => ({ playing: bellPlaying, songs: SONGS.length }),
+    };
+})();
+
 </script>
 </body>
 </html>
