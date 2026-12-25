@@ -1446,6 +1446,7 @@ body:not(.capture) #stage {
   <button type="button" class="wish-hud-btn" id="btn-wish-open" title="抽一句祝福，或把祝福写到圣诞树上 (W)">🎐 祝福签</button>
   <button type="button" class="wish-hud-btn" id="btn-wish-star" title="写下你的圣诞愿望，点亮许愿星">✦ 许愿星</button>
   <button type="button" class="wish-hud-btn" id="btn-fun-open" title="打开趣味玩法：换肤、暴雪、铃音、星尘拖尾、今日运势" aria-expanded="false" aria-controls="fun-panel">🎁 玩法</button>
+  <button type="button" class="wish-hud-btn" id="btn-tree-regenerate" title="重新生成一棵新的圣诞树：换一组粒子、重新开场并重新播放音乐">🎄 换一棵</button>
   <button type="button" class="wish-hud-btn" id="btn-wish-reset" title="重置旋转与缩放视角 (R)；拖动画面可旋转圣诞树，滚轮/双指可缩放">↺ 视角</button>
 </div>
 <div id="wish-ribbon" role="status" aria-live="polite"><span class="wish-ribbon-star">✦</span><span id="wish-ribbon-text"></span><span class="wish-ribbon-star">✦</span></div>
@@ -1601,7 +1602,10 @@ window.ready = false;
       return ((t ^ t >>> 14) >>> 0) / 4294967296;
     };
   }
-  const rng = mulberry32(20261225);
+  const seedParam = parseInt(QS.get('seed'), 10);
+  const SEED = Number.isFinite(seedParam) ? (seedParam >>> 0) : 20261225;
+  window.__noelSeed = SEED;
+  const rng = mulberry32(SEED);
 
   const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
   const mod2 = (a, n) => ((a % n) + n) % n;
@@ -5472,6 +5476,32 @@ const WISH_IDEAS = ['家人平安健康', '考试顺利上岸', '和喜欢的人
     };
 })();
 
+</script>
+<script id="tree-regenerate-script">
+/**
+ * 重新生成圣诞树：生成新的随机种子并重新加载页面，粒子形态重新排列、完整歌曲重新开场播放。
+ * 祝福笺、愿望、趣味玩法设置保存在浏览器本地，不会丢失。
+ */
+(() => {
+  'use strict';
+  const btn = document.getElementById('btn-tree-regenerate');
+  btn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    let seed;
+    try {
+      const buf = new Uint32Array(1);
+      crypto.getRandomValues(buf);
+      seed = (buf[0] % 899999999) + 100000000;
+    } catch (err) {
+      seed = Math.floor(Math.random() * 899999999) + 100000000;
+    }
+    const url = new URL(location.href);
+    url.searchParams.set('seed', String(seed));
+    btn.disabled = true;
+    btn.textContent = '生成中…';
+    location.href = url.toString();
+  });
+})();
 </script>
 </body>
 </html>
