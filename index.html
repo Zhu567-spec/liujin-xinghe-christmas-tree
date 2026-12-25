@@ -1553,6 +1553,80 @@ body:not(.capture) #stage {
     }
 }
 </style>
+<style id="gift-orbit-style">
+#gift-orbit-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: visible;
+}
+.orbit-gift {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 68px;
+    height: 68px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    pointer-events: auto;
+    transform-origin: 50% 50%;
+    will-change: transform, opacity;
+    -webkit-tap-highlight-color: transparent;
+    z-index: 0;
+}
+.orbit-gift .gift-art {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.24s ease;
+    filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.48));
+}
+.gift-love .gift-art { filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.48)) drop-shadow(0 0 14px rgba(255, 120, 165, 0.28)); }
+.gift-fire .gift-art { filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.48)) drop-shadow(0 0 14px rgba(125, 130, 255, 0.3)); }
+.orbit-gift:hover .gift-art,
+.orbit-gift:focus-visible .gift-art {
+    transform: scale(1.13) rotate(-3deg);
+}
+.orbit-gift:active .gift-art { transform: scale(1.02); }
+.orbit-gift:focus-visible { outline: 2px solid #ffe2a6; outline-offset: 3px; border-radius: 14px; }
+.gift-label {
+    position: absolute;
+    left: 50%;
+    top: calc(100% - 3px);
+    transform: translateX(-50%);
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 220, 160, 0.26);
+    background: rgba(8, 8, 12, 0.68);
+    color: #ffe7bd;
+    font: 500 10.5px/1.45 "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    pointer-events: none;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+}
+.gift-love .gift-label { border-color: rgba(255, 180, 205, 0.36); color: #ffd8e4; }
+.gift-fire .gift-label { border-color: rgba(190, 200, 255, 0.36); color: #e1e5ff; }
+#gift-fx-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+}
+@media (max-width: 760px) {
+    .orbit-gift { width: 52px; height: 52px; }
+    .gift-label { font-size: 9px; padding: 1px 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .orbit-gift .gift-art { transition: none; }
+}
+</style>
 </head>
 <body>
 <div id="stage">
@@ -1560,6 +1634,55 @@ body:not(.capture) #stage {
 <canvas id="fun-snow-canvas" aria-hidden="true"></canvas>
 <canvas id="fun-sparkle-canvas" aria-hidden="true"></canvas>
 <canvas id="fun-meteor-canvas" aria-hidden="true"></canvas>
+<canvas id="gift-fx-canvas" aria-hidden="true"></canvas>
+<!-- 环绕圣诞树的两个礼物盒 -->
+<div id="gift-orbit-layer" aria-label="环绕圣诞树的礼物盒">
+  <button type="button" class="orbit-gift gift-love" id="gift-love" title="点开爱心礼盒：满屏小心心送给你" aria-label="打开爱心礼盒，弹出满屏爱心">
+    <svg class="gift-art" viewBox="0 0 80 80" aria-hidden="true">
+      <defs>
+        <linearGradient id="gloveBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9dbb"/><stop offset=".52" stop-color="#f4477e"/><stop offset="1" stop-color="#a4154e"/></linearGradient>
+        <linearGradient id="gloveLid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe0e9"/><stop offset=".44" stop-color="#ff7fa7"/><stop offset="1" stop-color="#cb2d66"/></linearGradient>
+        <linearGradient id="goldRibbonLove" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c58a2f"/><stop offset=".35" stop-color="#ffe7a8"/><stop offset=".62" stop-color="#fff6d8"/><stop offset="1" stop-color="#d29a41"/></linearGradient>
+      </defs>
+      <ellipse cx="40" cy="73" rx="23" ry="4.5" fill="rgba(0,0,0,.38)"/>
+      <rect x="15" y="34" width="50" height="35" rx="5" fill="url(#gloveBody)"/>
+      <rect x="34" y="34" width="12" height="35" fill="url(#goldRibbonLove)"/>
+      <rect x="15" y="49" width="50" height="8" fill="url(#goldRibbonLove)" opacity=".92"/>
+      <rect x="10" y="25" width="60" height="14" rx="4.5" fill="url(#gloveLid)"/>
+      <rect x="34" y="25" width="12" height="14" fill="url(#goldRibbonLove)"/>
+      <rect x="11.5" y="26.5" width="57" height="2.6" rx="1.3" fill="rgba(255,255,255,.42)"/>
+      <path d="M40 25 C32 12 17 11 19 21 C20 28 32 28 40 25 Z" fill="#ffd0df" stroke="#c88a2e" stroke-width="1.6"/>
+      <path d="M40 25 C48 12 63 11 61 21 C60 28 48 28 40 25 Z" fill="#ffd0df" stroke="#c88a2e" stroke-width="1.6"/>
+      <circle cx="40" cy="25" r="4.2" fill="#ffe7a8" stroke="#b77a25" stroke-width="1.2"/>
+      <path d="M63 36 l1.8 4.3 4.3 1.8 -4.3 1.8 -1.8 4.3 -1.8 -4.3 -4.3 -1.8 4.3 -1.8 z" fill="#fff2c8" opacity=".92"/>
+      <path d="M16 58 C24 55 29 57 33 58" stroke="rgba(255,255,255,.3)" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    </svg>
+    <span class="gift-label">💗 爱心礼盒</span>
+  </button>
+  <button type="button" class="orbit-gift gift-fire" id="gift-fire" title="点开烟花礼盒：盛大烟花 + 流星雨" aria-label="打开烟花礼盒，放盛大烟花并下流星雨">
+    <svg class="gift-art" viewBox="0 0 80 80" aria-hidden="true">
+      <defs>
+        <linearGradient id="gfireBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a5a0ff"/><stop offset=".5" stop-color="#5b5df0"/><stop offset="1" stop-color="#131b68"/></linearGradient>
+        <linearGradient id="gfireLid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ecebff"/><stop offset=".45" stop-color="#8584ff"/><stop offset="1" stop-color="#303bb0"/></linearGradient>
+        <linearGradient id="goldRibbonFire" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b97f26"/><stop offset=".35" stop-color="#ffe5a3"/><stop offset=".62" stop-color="#fff7dc"/><stop offset="1" stop-color="#d59c40"/></linearGradient>
+      </defs>
+      <ellipse cx="40" cy="73" rx="23" ry="4.5" fill="rgba(0,0,0,.4)"/>
+      <rect x="15" y="34" width="50" height="35" rx="5" fill="url(#gfireBody)"/>
+      <rect x="34" y="34" width="12" height="35" fill="url(#goldRibbonFire)"/>
+      <rect x="15" y="49" width="50" height="8" fill="url(#goldRibbonFire)" opacity=".92"/>
+      <rect x="10" y="25" width="60" height="14" rx="4.5" fill="url(#gfireLid)"/>
+      <rect x="34" y="25" width="12" height="14" fill="url(#goldRibbonFire)"/>
+      <rect x="11.5" y="26.5" width="57" height="2.6" rx="1.3" fill="rgba(255,255,255,.48)"/>
+      <path d="M40 25 C31 10 15 11 18 21 C19.5 28 32 28 40 25 Z" fill="#ffe7ad" stroke="#c88a2e" stroke-width="1.6"/>
+      <path d="M40 25 C49 10 65 11 62 21 C60.5 28 48 28 40 25 Z" fill="#ffe7ad" stroke="#c88a2e" stroke-width="1.6"/>
+      <circle cx="40" cy="25" r="4.2" fill="#fff3cf" stroke="#b77a25" stroke-width="1.2"/>
+      <path d="M64 34 l1.9 4.5 4.5 1.9 -4.5 1.9 -1.9 4.5 -1.9 -4.5 -4.5 -1.9 4.5 -1.9 z" fill="#fff3c4"/>
+      <path d="M15 40 l1.1 2.7 2.7 1.1 -2.7 1.1 -1.1 2.7 -1.1 -2.7 -2.7 -1.1 2.7 -1.1 z" fill="#fff3c4" opacity=".9"/>
+      <path d="M17 58 C25 55 29 57 33 58" stroke="rgba(255,255,255,.32)" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    </svg>
+    <span class="gift-label">🎆 烟花礼盒</span>
+  </button>
+</div>
 <div id="overlay">
   <div class="title-block">
     <div class="eyebrow" id="elEyebrow">CHRISTMAS BLESSINGS · 2026</div>
@@ -5736,6 +5859,239 @@ const WISH_IDEAS = ['家人平安健康', '考试顺利上岸', '和喜欢的人
   }
   resizeMeteors();
   window.NOEL_METEOR = { launch: launchMeteors, getCount: () => meteors.length };
+})();
+</script>
+<script id="gift-orbit-script">
+/**
+ * 两个环绕圣诞树旋转的礼物盒：
+ *   💗 爱心礼盒 —— 点击后满屏飘升的小心心
+ *   🎆 烟花礼盒 —— 点击后盛大烟花 + 三波流星雨
+ */
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  let toastTimer = 0;
+  function notify(message, duration = 2500) {
+    const el = $('wish-toast');
+    if (!el) return;
+    el.textContent = message;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), duration);
+  }
+
+  // ─────────────────────────── 礼物盒环绕轨道 ───────────────────────────
+  const giftLove = $('gift-love');
+  const giftFire = $('gift-fire');
+  const stage = $('stage');
+  let metrics = { W: 1440, H: 900, cx: 878, cy: 522, rx: 330, ry: 56, size: 68 };
+  let orbitPaused = false;
+  let orbitAngle = -0.45;
+  let orbitLast = performance.now();
+
+  function computeOrbitMetrics() {
+    if (!stage) return;
+    const r = stage.getBoundingClientRect();
+    const W = Math.max(1, r.width);
+    const H = Math.max(1, r.height);
+    const mobile = window.matchMedia('(max-width: 760px), (max-aspect-ratio: 1/1)').matches;
+    let cx, cy, rx, ry, size;
+    if (mobile) {
+      size = 52;
+      cx = W * 0.50;
+      cy = H * 0.52;
+      rx = Math.min(W * 0.40, 170);
+      ry = Math.min(H * 0.075, 42);
+    } else {
+      size = 68;
+      cx = W * 0.61;
+      cy = H * 0.58;
+      rx = Math.min(W * 0.235, 330);
+      ry = Math.min(H * 0.065, 56);
+    }
+    metrics = { W, H, cx, cy, rx, ry, size };
+  }
+
+  function placeGift(el, angle) {
+    if (!el) return;
+    const near = (Math.sin(angle) + 1) * 0.5;        // 0 = 远侧, 1 = 近侧
+    const x = metrics.cx + Math.cos(angle) * metrics.rx;
+    const y = metrics.cy + Math.sin(angle) * metrics.ry;
+    const scale = 0.76 + 0.28 * near;
+    const opacity = 0.70 + 0.30 * near;
+    el.style.transform = `translate3d(${(x - metrics.size / 2).toFixed(1)}px, ${(y - metrics.size / 2).toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+    el.style.opacity = opacity.toFixed(3);
+    el.dataset.orbitAngle = angle.toFixed(3);
+    el.dataset.orbitNear = near.toFixed(3);
+  }
+
+  function orbitStep(now) {
+    const dt = Math.min(0.05, Math.max(0, (now - orbitLast) / 1000));
+    orbitLast = now;
+    if (!orbitPaused) orbitAngle += 0.33 * dt;       // 约 19 秒环绕一圈；悬停/聚焦时暂停，方便点中
+    placeGift(giftLove, orbitAngle);
+    placeGift(giftFire, orbitAngle + Math.PI);
+    requestAnimationFrame(orbitStep);
+  }
+
+  for (const el of [giftLove, giftFire]) {
+    if (!el) continue;
+    el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') orbitPaused = true; });
+    el.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') orbitPaused = false; });
+    el.addEventListener('focus', () => { orbitPaused = true; });
+    el.addEventListener('blur', () => { orbitPaused = false; });
+  }
+
+  computeOrbitMetrics();
+  orbitLast = performance.now();
+  requestAnimationFrame(orbitStep);
+  window.addEventListener('resize', computeOrbitMetrics, { passive: true });
+  window.addEventListener('orientationchange', () => setTimeout(computeOrbitMetrics, 300), { passive: true });
+  if (window.ResizeObserver && stage) {
+    try { new ResizeObserver(computeOrbitMetrics).observe(stage); } catch (e) { /* 忽略 */ }
+  }
+
+  // ─────────────────────────── 💗 满屏小心心 ───────────────────────────
+  const fxCanvas = $('gift-fx-canvas');
+  const fx = fxCanvas ? fxCanvas.getContext('2d') : null;
+  let FW = 1, FH = 1, FDPR = 1;
+  let hearts = [];
+  let heartRaf = 0, heartLast = 0, heartEmitUntil = 0, heartSpawnCarry = 0;
+  const HEART_COLORS = ['255,105,150', '255,143,177', '255,196,215', '255,72,112', '255,220,170', '255,165,205'];
+
+  function resizeFx() {
+    if (!fxCanvas || !fx || !stage) return;
+    const r = stage.getBoundingClientRect();
+    FW = Math.max(1, Math.round(r.width));
+    FH = Math.max(1, Math.round(r.height));
+    FDPR = Math.min(window.devicePixelRatio || 1, 2);
+    fxCanvas.width = Math.round(FW * FDPR);
+    fxCanvas.height = Math.round(FH * FDPR);
+    fx.setTransform(FDPR, 0, 0, FDPR, 0, 0);
+  }
+
+  function makeHeart(anywhere) {
+    const size = 6 + Math.pow(Math.random(), 1.35) * 15;   // 心形视觉宽度约 1.5×size
+    const fromBottom = !anywhere || Math.random() < 0.55;
+    return {
+      x: Math.random() * FW,
+      y: fromBottom ? FH + 20 + Math.random() * 60 : FH * (0.12 + Math.random() * 0.82),
+      size,
+      vy: -(42 + Math.random() * 68),
+      drift: 12 + Math.random() * 28,
+      phase: Math.random() * Math.PI * 2,
+      wobble: 0.7 + Math.random() * 1.2,
+      rot: (Math.random() - 0.5) * 0.7,
+      vrot: (Math.random() - 0.5) * 0.9,
+      life: fromBottom ? 1 : 0.62 + Math.random() * 0.3,
+      decay: 0.075 + Math.random() * 0.045,
+      color: HEART_COLORS[Math.floor(Math.random() * HEART_COLORS.length)],
+      twinkle: Math.random() < 0.22,
+    };
+  }
+
+  function ensureHeartLoop() {
+    if (heartRaf || !fx) return;
+    heartLast = performance.now();
+    heartRaf = requestAnimationFrame(drawHearts);
+  }
+
+  function launchHearts() {
+    if (!fx) return;
+    resizeFx();
+    heartEmitUntil = performance.now() + 5400;
+    for (let i = 0; i < 70 && hearts.length < 200; i++) hearts.push(makeHeart(i < 46));
+    ensureHeartLoop();
+  }
+
+  function drawHearts(now) {
+    if (!fx) { heartRaf = 0; return; }
+    const dt = Math.min(0.05, Math.max(0.001, (now - heartLast) / 1000));
+    heartLast = now;
+    fx.clearRect(0, 0, FW, FH);
+    const time = now / 1000;
+
+    // 持续从屏幕底部冒出新爱心（约 55 颗/秒，上限 220 颗）
+    if (now < heartEmitUntil) {
+      heartSpawnCarry += 50 * dt;
+      while (heartSpawnCarry >= 1) {
+        heartSpawnCarry -= 1;
+        if (hearts.length < 200) hearts.push(makeHeart(false));
+      }
+    }
+
+    fx.globalCompositeOperation = 'lighter';
+    for (let i = hearts.length - 1; i >= 0; i--) {
+      const h = hearts[i];
+      h.life -= h.decay * dt;
+      if (h.life <= 0 || h.y < -50) { hearts.splice(i, 1); continue; }
+      h.y += h.vy * dt;
+      h.x += Math.sin(time * h.wobble + h.phase) * h.drift * dt;
+      h.rot += h.vrot * dt;
+      const alpha = Math.min(1, h.life * 1.35);
+      const scale = (h.size / 16) * (0.7 + 0.3 * Math.min(1, h.life * 1.3));
+      const pulse = h.twinkle ? 0.72 + 0.28 * Math.sin(time * 8 + h.phase) : 1;
+      fx.save();
+      fx.translate(h.x, h.y);
+      fx.rotate(h.rot);
+      fx.scale(scale, scale);
+      fx.beginPath();
+      fx.moveTo(0, 6);
+      fx.bezierCurveTo(-13, -5, -8, -14, 0, -7.5);
+      fx.bezierCurveTo(8, -14, 13, -5, 0, 6);
+      fx.closePath();
+      fx.fillStyle = `rgba(${h.color},${(alpha * pulse).toFixed(3)})`;
+      fx.fill();
+      // 高光小点
+      fx.beginPath();
+      fx.ellipse(-3.8, -6.2, 2.0, 1.2, -0.6, 0, Math.PI * 2);
+      fx.fillStyle = `rgba(255,250,250,${(alpha * 0.55).toFixed(3)})`;
+      fx.fill();
+      fx.restore();
+    }
+    fx.globalCompositeOperation = 'source-over';
+
+    if (hearts.length || now < heartEmitUntil) heartRaf = requestAnimationFrame(drawHearts);
+    else {
+      heartRaf = 0;
+      fx.clearRect(0, 0, FW, FH);
+    }
+  }
+
+  $('gift-love')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    launchHearts();
+    notify('💗 爱心礼盒打开啦！满屏小心心都送给你', 2800);
+  });
+
+  // ─────────────────────────── 🎆 盛大烟花 + 流星雨 ───────────────────────────
+  let fireTimers = [];
+  function openFireworksGift() {
+    fireTimers.forEach(clearTimeout);
+    fireTimers = [];
+    notify('🎆 烟花礼盒打开啦！盛大烟花和流星雨一起为你绽放', 3000);
+    window.NOEL_WISHES?.fireworks?.(20);
+    window.NOEL_METEOR?.launch?.(14);
+    fireTimers.push(setTimeout(() => window.NOEL_METEOR?.launch?.(12), 750));
+    fireTimers.push(setTimeout(() => window.NOEL_METEOR?.launch?.(14), 1500));
+    fireTimers.push(setTimeout(() => window.NOEL_WISHES?.fireworks?.(8), 1100));
+  }
+  $('gift-fire')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    openFireworksGift();
+  });
+
+  window.addEventListener('resize', resizeFx, { passive: true });
+  window.addEventListener('orientationchange', () => setTimeout(resizeFx, 300), { passive: true });
+  resizeFx();
+
+  window.NOEL_GIFTS = {
+    launchHearts,
+    openFireworksGift,
+    getHearts: () => hearts.length,
+    getMetrics: () => ({ ...metrics }),
+  };
 })();
 </script>
 </body>
