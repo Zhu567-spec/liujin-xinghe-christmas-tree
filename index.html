@@ -1518,6 +1518,41 @@ body:not(.capture) #stage {
     }
 }
 </style>
+<style id="menu-bottom-right-style">
+/* 功能按钮固定在右下角；菜单从按钮上方向外展开，声音提示条上移避让 */
+#btn-tree-menu {
+    top: auto !important;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    right: max(16px, env(safe-area-inset-right));
+}
+#fun-panel {
+    top: auto !important;
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 54px);
+    right: 16px;
+    max-height: calc(100vh - 84px);
+}
+#hint {
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 54px) !important;
+}
+@media (max-width: 760px) {
+    #btn-tree-menu {
+        top: auto !important;
+        bottom: max(10px, env(safe-area-inset-bottom));
+        right: max(10px, env(safe-area-inset-right));
+    }
+    #fun-panel {
+        top: auto !important;
+        bottom: calc(max(10px, env(safe-area-inset-bottom)) + 46px);
+        right: 10px;
+        max-height: calc(100vh - 72px);
+    }
+    #hint {
+        bottom: auto !important;
+        top: calc(var(--blessing-h, 0px) + 12px) !important;
+        right: max(10px, env(safe-area-inset-right)) !important;
+    }
+}
+</style>
 </head>
 <body>
 <div id="stage">
