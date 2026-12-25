@@ -1641,6 +1641,28 @@ body:not(.capture) #stage {
 .gift-menu-love:hover { background: rgba(255, 150, 190, 0.15) !important; }
 .gift-menu-fire:hover { background: rgba(160, 170, 255, 0.16) !important; }
 </style>
+<style id="blessing-reveal-style">
+/* 祝福签与专属祝福笺：出场动画完成前隐藏，完成后柔和淡入 */
+html:not(.noel-intro-done) #blessing-header,
+html:not(.noel-intro-done) #blessing-letter {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+html:not(.noel-intro-done) #blessing-header { transform: translateY(10px) !important; }
+html:not(.noel-intro-done) #blessing-letter { transform: translateY(12px) !important; }
+#blessing-header {
+    transition: opacity 0.85s ease, transform 0.85s ease, visibility 0.85s ease;
+}
+html.noel-intro-done #blessing-header {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0);
+}
+html.noel-instant-reveal #blessing-header,
+html.noel-instant-reveal #blessing-letter { transition: none !important; }
+</style>
 </head>
 <body>
 <div id="stage">
@@ -1751,7 +1773,7 @@ body:not(.capture) #stage {
     <button class="fun-item fun-item-compact" id="menu-reset" type="button"><b>↺ 重置视角</b><small>回到默认镜头</small></button>
   </div>
   <div id="fun-luck-card" class="fun-luck-card hidden" aria-live="polite"></div>
-  <p class="fun-note">右上角「🎁 功能」可随时打开 / 收起这个面板；点面板外的空白处也会收起。</p>
+  <p class="fun-note">点右下角「🎁 功能」可随时打开 / 收起这个面板；点面板外的空白处也会收起。</p>
 </aside>
 
 <div id="wish-modal" class="wish-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="wish-modal-title">
@@ -3996,6 +4018,7 @@ window.ready = false;
     if (t >= LOOP - 0.001 && !finished) {
       finished = true;
       postStart = performance.now();
+      document.documentElement.classList.add('noel-intro-done');
     }
     requestAnimationFrame(frame);
   }
@@ -4134,6 +4157,9 @@ window.ready = false;
     window.ready = true;
     setProgress(1, '就绪');
     await nextPaint();
+    if (FROZEN || CAPTURE) {
+      document.documentElement.classList.add('noel-intro-done', 'noel-instant-reveal');
+    }
     if (CAPTURE) { bootDone(); return; }
     if (FROZEN) { bootDone(); return; }
     startSilent();
@@ -4569,7 +4595,8 @@ const WISH_IDEAS = ['家人平安健康', '考试顺利上岸', '和喜欢的人
         renderLetter();
         closeWishModal();
         queueFireworks(3);
-        toast('✉ 已把这份祝福写到圣诞树上，就在画面右侧 ✦', 3400);
+        const introDone = document.documentElement.classList.contains('noel-intro-done');
+        toast(introDone ? '✉ 已把这份祝福写到圣诞树上，就在画面右侧 ✦' : '✉ 祝福已收好，出场动画结束后会在画面右侧点亮 ✦', 3400);
     }
 
     // ─────────────────────────── 许愿星墙 ───────────────────────────
